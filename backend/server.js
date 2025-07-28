@@ -49,7 +49,7 @@ const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
   user: process.env.DB_USER || 'asset',
   password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'order_tracking',
+  database: process.env.DB_NAME || 'order_management',
   port: 3306,
   connectionLimit: 10,
   queueLimit: 0,
