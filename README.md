@@ -5,7 +5,8 @@ A modern order management application built with React and Material-UI.
 ## 🛠️ Tech Stack
 
 - **Frontend**: React 18, Material-UI, React Router
-- **Backend**: Node.js, Express, MySQL
+- **Data and sign-in**: Supabase (Postgres, Auth, Storage), with row level security
+- **Backend**: Node.js and Express (a small API; the data now lives in Supabase)
 - **UI Framework**: Material-UI (@mui/material)
 - **Styling**: Material-UI components with sx props
 
@@ -51,10 +52,25 @@ All API calls use the backend server at `http://localhost:3007`
 
 ## 📊 Database Setup
 
-Before running the application, ensure you have:
-1. MySQL database named `order_tracking`
-2. Required database migration (see DATABASE_SETUP.md)
-3. Proper database credentials configured
+The app uses a Supabase project for its data and sign-in.
+
+1. Create the tables and dashboard functions with the `.sql` files in the repo root
+   (Supabase > SQL Editor). `insert_products.sql` adds sample products.
+2. Copy `frontend/env.example` to `frontend/.env` and fill in your project URL and anon key.
+   `.env` files are ignored by git and should never be committed.
+
+### Demo database and real use
+
+The demo runs on a test database with sample data only, kept open so anyone trying the app can
+add and change records.
+
+To use the app with real company data, lock the database down first. The front end uses the
+public anon key, so row level security is what keeps data private:
+
+1. Run `enable_row_level_security.sql`, so only signed-in users can read or change data.
+2. In Supabase > Authentication, turn off public sign-ups and add staff accounts yourself.
+
+More detail is in [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
 
 ## 🤝 Contributing
 

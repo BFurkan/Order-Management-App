@@ -137,17 +137,19 @@ app.post('/orders', async (req, res) => {
 
 ### 5. Row Level Security (RLS)
 
-For production, enable RLS in Supabase:
+The front end calls Supabase directly with the anon key, and that key is visible to anyone who
+opens the app. RLS is what stops someone from using it to read or change the data.
 
-```sql
--- Enable RLS
-ALTER TABLE products ENABLE ROW LEVEL SECURITY;
-ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+**Demo or test database (sample data only):** open access is fine, and makes it easy for people to
+try the app. Anyone with the anon key can change or delete records, so keep only sample data in it;
+`insert_products.sql` puts the sample products back.
 
--- Create policies (adjust based on your auth requirements)
-CREATE POLICY "Public access to products" ON products FOR ALL USING (true);
-CREATE POLICY "Public access to orders" ON orders FOR ALL USING (true);
-```
+**Real company data:** run [`enable_row_level_security.sql`](../enable_row_level_security.sql) in the
+SQL Editor first. It turns RLS on for all five tables, removes any older policies, and lets only
+signed-in users read and change data. Then turn off public sign-ups (Authentication > Sign In /
+Providers > "Allow new users to sign up") and add staff accounts yourself, so "signed in" really
+means "one of us". Policies like `USING (true)` for the `public` role let anyone with the anon key
+in, which is the same as having no RLS at all.
 
 ### 6. Real-time Features (Optional)
 
@@ -253,9 +255,10 @@ USING (auth.role() = 'authenticated');
 - Verify connection to correct project
 
 #### "RLS Policy Violation"
-- Disable RLS for testing: `ALTER TABLE table_name DISABLE ROW LEVEL SECURITY;`
-- Create appropriate policies
-- Use service key for server operations
+- Make sure you are signed in: the policies only allow signed-in users
+- Re-run `enable_row_level_security.sql` if a table was added or recreated
+- On a database with real data, don't turn RLS off to make an error go away; that opens the table to anyone with the anon key
+- Use the service key only in server code, never in the front end
 
 ### Getting Help
 - [Supabase Documentation](https://supabase.com/docs)
