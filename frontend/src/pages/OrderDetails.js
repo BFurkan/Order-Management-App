@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Container, 
   Typography, 
@@ -19,8 +19,7 @@ import {
   TableBody,
   TableRow,
   TableCell,
-  Paper,
-  Grid
+  Paper
 } from '@mui/material';
 import { 
   FileDownload as ExportIcon
@@ -58,7 +57,6 @@ function OrderDetails() {
   const [editedComment, setEditedComment] = useState('');
   const [editedQuantity, setEditedQuantity] = useState('');
   const [editedOrderDate, setEditedOrderDate] = useState('');
-  const [editingOrderGroup, setEditingOrderGroup] = useState(null);
 
 
   // Column visibility state
@@ -196,7 +194,7 @@ function OrderDetails() {
     if (!currentCommentOrderId) return;
 
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('orders')
         .update({ comment: commentText })
         .eq('order_id', currentCommentOrderId);
@@ -228,7 +226,7 @@ function OrderDetails() {
   const handleSaveProductComment = async () => {
     if (!currentProductComment.orderId || !currentProductComment.productId) return;
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('orders')
         .update({ item_comment: productCommentText })
         .eq('order_id', currentProductComment.orderId)
@@ -382,7 +380,7 @@ function OrderDetails() {
       }
 
       if (Object.keys(updates).length > 0) {
-        const { data, error } = await supabase
+        const { error } = await supabase
           .from('orders')
           .update(updates)
           .eq('id', selectedOrder.id);
@@ -415,63 +413,6 @@ function OrderDetails() {
     } catch (error) {
       console.error('Error deleting order:', error);
       alert('Error deleting order');
-    }
-  };
-
-  const handleOpenEditModal = (orderGroup) => {
-    // Ensure all properties have a default value to prevent uncontrolled input warnings
-    setEditingOrderGroup({
-      ...orderGroup,
-      customer_order_id: orderGroup.customer_order_id || '',
-      comment: orderGroup.comment || '',
-      items: orderGroup.items.map(item => ({
-        ...item,
-        quantity: item.quantity || 0
-      }))
-    });
-    setEditModalOpen(true);
-  };
-
-  const handleCloseEditModal = () => {
-    setEditingOrderGroup(null);
-    setEditModalOpen(false);
-  };
-
-  const handleSaveChanges = async () => {
-    try {
-      // 1. Update the main order details (date, comment, customer_order_id) for the entire group.
-      const { error: groupUpdateError } = await supabase
-        .from('orders')
-        .update({
-          order_date: editingOrderGroup.order_date,
-          comment: editingOrderGroup.comment,
-          customer_order_id: editingOrderGroup.customer_order_id,
-        })
-        .eq('order_group_id', editingOrderGroup.order_group_id);
-
-      if (groupUpdateError) throw groupUpdateError;
-
-      // 2. Update individual order details (quantity) for each item in the group.
-      for (const item of editingOrderGroup.items) {
-        const { error: itemUpdateError } = await supabase
-          .from('orders')
-          .update({ quantity: item.quantity })
-          .eq('id', item.id);
-
-        if (itemUpdateError) {
-          throw itemUpdateError;
-        }
-      }
-
-      alert('Order details updated successfully!');
-      window.location.reload();
-    } catch (error) {
-      console.error('Error updating order details:', error);
-      if (error.response) {
-        console.error('Error response data:', error.response.data);
-        console.error('Error response status:', error.response.status);
-      }
-      alert('Failed to update order details');
     }
   };
 

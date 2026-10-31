@@ -101,7 +101,7 @@ function Scan() {
     setError('');
 
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('deployed_items')
         .insert({
           confirmed_item_id: selectedItem.id,
