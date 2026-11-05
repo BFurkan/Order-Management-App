@@ -1,85 +1,92 @@
-# Order Management System
+# Order Management App
 
-A modern order management application built with React and Material-UI.
+A web app for IT teams that order equipment for offices and job sites. It follows every item from the purchase order, to the serial number recorded when it arrives, to the desk or site where it's deployed, so nothing gets lost between the order and the user.
 
-## 🛠️ Tech Stack
+![Home page with order, confirmed and deployed counts](docs/screenshots/home.png)
 
-- **Frontend**: React 18, Material-UI, React Router
-- **Data and sign-in**: Supabase (Postgres, Auth, Storage), with row level security
-- **Backend**: Node.js and Express (a small API; the data now lives in Supabase)
-- **UI Framework**: Material-UI (@mui/material)
-- **Styling**: Material-UI components with sx props
+## How it works
 
-## 📦 Installation
+1. **Order.** Pick products from the catalogue, add them to a cart and submit one order with a PO number and comment.
+2. **Receive.** When the delivery arrives, confirm each item against its order and record its serial number.
+3. **Deploy.** Scan or type a serial number, then record who received it and where it went.
+4. **Track.** The inventory page shows what's ordered, in stock and deployed for each product, and the All Orders page shows the full history.
+
+## Screenshots
+
+| Products and cart | Receiving an order |
+|---|---|
+| ![Product list with categories, prices and add-to-cart](docs/screenshots/products.png) | ![Orders waiting to be received, grouped by PO number](docs/screenshots/order-details.png) |
+
+| Inventory summary | Deployed items |
+|---|---|
+| ![Ordered, in-stock and deployed counts per product](docs/screenshots/inventory.png) | ![Deployed items with serial number, location and date](docs/screenshots/deployed.png) |
+
+![All orders with remaining, confirmed and deployed counts per PO](docs/screenshots/all-orders.png)
+
+*Screenshots use the built-in sample data. All names, orders and serial numbers are made up.*
+
+## Features
+
+- Order, receive and deploy workflow with serial number tracking
+- Barcode scanner support on the Scan page (a scanner types the serial number for you)
+- Search, date filters, selectable table columns and CSV export
+- Order and item comments
+- Inventory summary and dashboard counts
+- Sign-in with Supabase Auth, and row level security on the data
+
+## Tech stack
+
+- **Front end:** React 18, Material UI, React Router
+- **Data and sign-in:** Supabase (Postgres, Auth, Storage), with database functions for the summary pages
+- **Back end:** a small Node.js and Express API
+- **Tooling:** Docker Compose, GitHub Actions build on every push to `main`
+
+## Try it without a database (demo mode)
+
+Demo mode runs the whole app on built-in sample data. No Supabase project, no sign-in and nothing to set up. Changes you make stay in the browser until you reload.
 
 ```bash
-# Install all dependencies
+cd frontend
+npm install
+
+# Windows (Command Prompt)
+set REACT_APP_DEMO=true&& npm start
+
+# macOS / Linux
+REACT_APP_DEMO=true npx react-scripts start
+```
+
+The sample data lives in `frontend/src/demo/sampleData.js`. To publish a demo as a static site (for example on Cloudflare Pages), set `REACT_APP_DEMO=true` as a build variable and run `npm run build` in `frontend`.
+
+## Run it with Supabase
+
+```bash
+# Install everything
 npm run install-all
 
-# Or install individually
-npm install --prefix backend
-npm install --prefix frontend
-```
-
-## 🚀 Running the Application
-
-```bash
-# Start both frontend and backend
+# Start the front end (port 3008) and back end (port 3007)
 npm start
-
-# Or start individually
-npm run start --prefix frontend
-npm run start --prefix backend
 ```
 
-## 📱 Features
+1. Create the tables and dashboard functions with the `.sql` files in the repo root (Supabase > SQL Editor). `insert_products.sql` adds sample products.
+2. Copy `frontend/env.example` to `frontend/.env` and fill in your project URL and anon key. `.env` files are ignored by git and should never be committed.
 
-- **Product Management**: Add, view, and categorize products
-- **Order Processing**: Create and manage orders
-- **Comment System**: Add/edit comments for orders
-- **Column Selection**: Toggle visibility of table columns
-- **Responsive Design**: Works on desktop and mobile
-- **Modern UI**: Clean, professional Material-UI interface
-
-## 🔧 Development
-
-### Port Configuration
-- **Backend Server**: Port **3007**
-- **Frontend Development Server**: Port **3008**
-
-### API Endpoints
-All API calls use the backend server at `http://localhost:3007`
-
-## 📊 Database Setup
-
-The app uses a Supabase project for its data and sign-in.
-
-1. Create the tables and dashboard functions with the `.sql` files in the repo root
-   (Supabase > SQL Editor). `insert_products.sql` adds sample products.
-2. Copy `frontend/env.example` to `frontend/.env` and fill in your project URL and anon key.
-   `.env` files are ignored by git and should never be committed.
-
-### Demo database and real use
-
-The demo runs on a test database with sample data only, kept open so anyone trying the app can
-add and change records.
-
-To use the app with real company data, lock the database down first. The front end uses the
-public anon key, so row level security is what keeps data private:
+**Before using real company data**, lock the database down. The front end uses the public anon key, so row level security is what keeps data private:
 
 1. Run `enable_row_level_security.sql`, so only signed-in users can read or change data.
 2. In Supabase > Authentication, turn off public sign-ups and add staff accounts yourself.
 
 More detail is in [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
 
-## 🤝 Contributing
+## Documentation
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+- [User manual](docs/USER_MANUAL.md)
+- [Quick start guide](docs/QUICK_START_GUIDE.md)
+- [Technical manual](docs/TECHNICAL_MANUAL.md)
+- [Database diagram](docs/DATABASE_DIAGRAM.md)
+- [API reference](docs/API_REFERENCE.md)
+- [Deployment guide](docs/DEPLOYMENT_GUIDE.md)
 
-## 📄 License
+## License
 
-This project is licensed under the MIT License. 
+MIT
