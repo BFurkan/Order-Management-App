@@ -1,0 +1,2 @@
+# Cloudflare Pages: send every page address to the React app, so refreshing /orders etc. works
+/*    /index.html   200

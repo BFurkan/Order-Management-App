@@ -106,31 +106,34 @@ function InventorySummary() {
     }
 
     try {
-      // Find a confirmed accessory item for this product with available quantity
+      // In stock = received (confirmed) for this product and not deployed yet.
+      const { data: deployed, error: deployedError } = await supabase
+        .from('deployed_items')
+        .select('confirmed_item_id');
+      if (deployedError) throw deployedError;
+      const alreadyDeployed = new Set((deployed || []).map(d => d.confirmed_item_id));
+
       const { data: confirmedItems, error: confirmedError } = await supabase
         .from('confirmed_items')
-        .select('*, order:orders(*)')
+        .select('*, order:orders!inner(product_id)')
         .eq('order.product_id', deployItem.id)
-        .gt('quantity', 0) // Assuming quantity represents available confirmed items
-        .limit(1);
-
+        .order('confirmed_at', { ascending: true });
       if (confirmedError) throw confirmedError;
-      
-      if (!confirmedItems || confirmedItems.length === 0) {
-        setDeployError('No confirmed accessories available for this product.');
+
+      const available = (confirmedItems || []).filter(ci => !alreadyDeployed.has(ci.id)).slice(0, deployQuantity);
+      if (available.length < deployQuantity) {
+        setDeployError(`Only ${available.length} of this product are in stock.`);
         return;
       }
 
-      const availableItem = confirmedItems[0];
-
-      // Deploy the item
+      // Deploy the oldest stock first, one row per item
       const { error: deployError } = await supabase
         .from('deployed_items')
-        .insert({
-          confirmed_item_id: availableItem.id,
+        .insert(available.map(ci => ({
+          confirmed_item_id: ci.id,
           deployment_location: deploySite,
           deployed_by: deployManagedBy
-        });
+        })));
 
       if (deployError) throw deployError;
 

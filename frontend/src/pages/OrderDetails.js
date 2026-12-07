@@ -99,7 +99,16 @@ function OrderDetails() {
         return;
       }
 
-      const sortedData = data.sort((a, b) => {
+      // Each order row carries its product, so add the name and picture the table shows.
+      const rows = data.map(order => ({
+        ...order,
+        product_name: order.product_name || order.product?.name || 'N/A',
+        image: order.product?.image
+          ? supabase.storage.from('product-images').getPublicUrl(order.product.image).data.publicUrl
+          : '/placeholder.png',
+      }));
+
+      const sortedData = rows.sort((a, b) => {
         const dateA = new Date(a.order_date);
         const dateB = new Date(b.order_date);
         if (dateA.getTime() !== dateB.getTime()) {
@@ -109,7 +118,7 @@ function OrderDetails() {
       });
       
       const grouped = sortedData.reduce((acc, order) => {
-        const cleanOrderId = order.order_id ? order.order_id.trim() : order.order_id;
+        const cleanOrderId = order.order_id ? order.order_id.trim() : order.order_group_id; // app-placed orders have only a group id
         if (!acc[cleanOrderId]) {
           acc[cleanOrderId] = [];
         }
@@ -121,7 +130,7 @@ function OrderDetails() {
       const comments = {};
       data.forEach(order => {
         if (order.comment) {
-          const cleanOrderId = order.order_id ? order.order_id.trim() : order.order_id;
+          const cleanOrderId = order.order_id ? order.order_id.trim() : order.order_group_id; // app-placed orders have only a group id
           comments[cleanOrderId] = order.comment;
         }
       });
@@ -130,7 +139,7 @@ function OrderDetails() {
       const productCommentsData = {};
       data.forEach(order => {
         if (order.item_comment) {
-          const cleanOrderId = order.order_id ? order.order_id.trim() : order.order_id;
+          const cleanOrderId = order.order_id ? order.order_id.trim() : order.order_group_id; // app-placed orders have only a group id
           productCommentsData[`${cleanOrderId}-${order.product_id}`] = order.item_comment;
         }
       });
@@ -740,7 +749,7 @@ function OrderDetails() {
                           <TableCell style={getCellStyle(visibleColumns.productName)}>{order.product_name}</TableCell>
                           <TableCell style={getCellStyle(visibleColumns.image)}>
                             <img
-                              src={`${process.env.REACT_APP_API_URL}${order.image}`}
+                              src={order.image}
                               alt={order.product_name}
                               style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: 4 }}
                             />
@@ -921,7 +930,7 @@ function OrderDetails() {
                 {/* Order Header */}
                 <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
                   <img
-                    src={`${process.env.REACT_APP_API_URL}${selectedOrder.image}`}
+                    src={selectedOrder.image}
                     alt={selectedOrder.product_name}
                     style={{ 
                       width: '120px', 
@@ -1026,4 +1035,4 @@ function OrderDetails() {
   );
 }
 
-export default OrderDetails;
+export default OrderDetails;

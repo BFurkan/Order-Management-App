@@ -193,13 +193,15 @@ function ConfirmedItems() {
   const handleSaveEdit = async () => {
     try {
       // Validate and clean the form data before sending
-      const cleanedForm = { ...editForm };
-      Object.keys(cleanedForm).forEach(key => {
-        if (cleanedForm[key] === '' || cleanedForm[key] === null || cleanedForm[key] === undefined) {
-          delete cleanedForm[key];
-        }
-      });
-      
+      // Only these fields belong to the confirmed item itself; product, quantity and order date
+      // come from the order and the product, so they are shown but not saved here.
+      const cleanedForm = {
+        serial_number: (editForm.serial_number || '').trim(),
+        item_comment: editForm.item_comment || null,
+      };
+      if (!cleanedForm.serial_number) delete cleanedForm.serial_number;
+      if (editForm.confirm_date) cleanedForm.confirmed_at = editForm.confirm_date;
+
       const { error } = await supabase
         .from('confirmed_items')
         .update(cleanedForm)

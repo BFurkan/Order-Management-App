@@ -68,7 +68,7 @@ npm run install-all
 npm start
 ```
 
-1. Create the tables and dashboard functions with the `.sql` files in the repo root (Supabase > SQL Editor). `insert_products.sql` adds sample products.
+1. In a new Supabase project, run `supabase/demo_setup.sql` (tables, dashboard functions, row level security and the picture bucket), then `supabase/demo_seed.sql` for made-up sample data (Supabase > SQL Editor). The older `.sql` files in the repo root are kept for reference.
 2. Copy `frontend/env.example` to `frontend/.env` and fill in your project URL and anon key. `.env` files are ignored by git and should never be committed.
 
 **Before using real company data**, lock the database down. The front end uses the public anon key, so row level security is what keeps data private:
@@ -77,6 +77,8 @@ npm start
 2. In Supabase > Authentication, turn off public sign-ups and add staff accounts yourself.
 
 More detail is in [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+
+To put a working copy online behind a login (Cloudflare Pages + Cloudflare Access), follow [docs/DEMO_DEPLOY.md](docs/DEMO_DEPLOY.md).
 
 ## Documentation
 
